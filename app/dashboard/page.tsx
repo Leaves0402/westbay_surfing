@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, EyeOff, Minus, Plus, Search } from "lucide-react";
+import { FeatureLock } from "@/components/navigation/FeatureLock";
 import { Navbar } from "@/components/Navbar";
 import { useLanguage } from "@/components/LanguageProvider";
 import { canViewBoardStorage, canViewOperationsDashboard } from "@/lib/permissions";
@@ -322,8 +323,10 @@ export default function DashboardPage() {
       <Navbar user={user} profile={profile} isLoading={isLoading} onLogin={handleGoogleLogin} onLogout={handleLogout} />
       <div className="db-page" data-i18n-ignore><div className="db-content">
         {isLoading ? <p className="db-access">{t("正在確認登入身分…")}</p>
-        : !user ? <p className="db-access">{t("請登入後查看營運儀錶板。")}</p>
-        : !allowed ? <p className="db-access">{t("此頁僅供板務、幹部與管理員查看。")}</p>
+        : !user || !allowed ? <>
+          <h1 className="mb-3 text-xl font-semibold">{t("營運儀錶板")}</h1>
+          <FeatureLock path="/dashboard" />
+        </>
         : <>
           {statusMessage && <p className="db-alert" role="alert">{t(statusMessage)}</p>}
           {error && <p className="db-alert" role="alert">{t(error)}</p>}

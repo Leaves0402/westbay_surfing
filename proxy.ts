@@ -1,12 +1,10 @@
+import { isRestrictedFeature } from "@/lib/featureAccess";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 /**
- * 未登入時只允許進入的頁面。
- * 其餘頁面（/profile、/lessons、/announcements、/trips、/attendance、/admin/* 等）
- * 一律導回首頁並帶上 authRequired 提示。
- *
+ * 訪客可開啟功能入口；受限頁面會檢查身分並顯示鎖頭。其他非公開路徑仍須登入。
  * 這是前端的第一層 route guard；Supabase RLS 仍是最終權限防線。
  */
 const publicPaths = ["/", "/rentals", "/maintenance"];
@@ -72,7 +70,7 @@ export async function proxy(request: NextRequest) {
     isSignedIn = false;
   }
 
-  if (isSignedIn) {
+  if (isSignedIn || isRestrictedFeature(pathname)) {
     return response;
   }
 
