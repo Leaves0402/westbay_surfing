@@ -5,10 +5,10 @@ import {
   ClipboardCheck,
   Download,
   Info,
-  Lock,
   RefreshCw,
   Search,
 } from "lucide-react";
+import { FeatureLock } from "@/components/navigation/FeatureLock";
 import { Navbar } from "@/components/Navbar";
 import { MemberAttendanceTables } from "@/components/lessons/MemberAttendanceTables";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -456,28 +456,8 @@ export default function AttendancePage() {
             <RefreshCw size={16} className="animate-spin" />
             正在讀取登入狀態...
           </Card>
-        ) : !user ? (
-          <Card>
-            <div className="flex items-start gap-3">
-              <Lock size={18} className="mt-0.5 text-text-secondary" />
-              <div>
-                <h2 className="font-semibold">尚未登入</h2>
-                <p className="mt-1 text-sm text-text-secondary">
-                  請先登入後再使用簽到功能。
-                </p>
-              </div>
-            </div>
-          </Card>
-        ) : !canView ? (
-          <Card className="border-warning/30 bg-warning-light">
-            <div className="flex items-start gap-3">
-              <Lock size={18} className="mt-0.5 text-warning" />
-              <div>
-                <h2 className="font-semibold">沒有簽到權限</h2>
-                <p className="mt-1 text-sm">只有幹部與管理員可以進入簽到頁。</p>
-              </div>
-            </div>
-          </Card>
+        ) : !user || !canView ? (
+          <FeatureLock path="/attendance" />
         ) : (
           <div className="grid min-w-0 gap-4 sm:gap-6">
             <Card>

@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Info,
-  Lock,
   Megaphone,
   PenLine,
   Plus,
@@ -12,6 +11,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { FeatureLock } from "@/components/navigation/FeatureLock";
 import { Navbar } from "@/components/Navbar";
 import { useLanguage } from "@/components/LanguageProvider";
 import { AnnouncementImageField } from "@/components/announcements/AnnouncementImageField";
@@ -398,34 +398,8 @@ export default function AnnouncementsPage() {
             <RefreshCw size={16} className="animate-spin" />
             正在讀取登入狀態...
           </Card>
-        ) : !user ? (
-          <Card>
-            <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-appBg text-text-secondary">
-                <Lock size={18} strokeWidth={1.75} />
-              </span>
-              <div>
-                <h2 className="font-semibold text-text-primary">尚未登入</h2>
-                <p className="mt-1 text-sm text-text-secondary">
-                  請先登入後再查看公告。
-                </p>
-              </div>
-            </div>
-          </Card>
-        ) : !canView ? (
-          <Card className="border-warning/30 bg-warning-light">
-            <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
-                <Lock size={18} strokeWidth={1.75} />
-              </span>
-              <div>
-                <h2 className="font-semibold text-text-primary">尚未開通公告權限</h2>
-                <p className="mt-1 text-sm leading-6 text-text-primary/80">
-                  目前身份只能登入與填寫資料，請等待幹部或管理員審核。
-                </p>
-              </div>
-            </div>
-          </Card>
+        ) : !user || !canView ? (
+          <FeatureLock path="/announcements" />
         ) : (
           <>
             {canManage && (

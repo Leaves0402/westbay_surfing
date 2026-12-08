@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
@@ -9,6 +9,8 @@ import {
   CalendarCheck,
   ChartNoAxesCombined,
   ClipboardList,
+  Home,
+  Lock,
   type LucideIcon,
   LogOut,
   Mail,
@@ -22,14 +24,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { getRoleTone } from "@/lib/badgeTones";
-import {
-  canViewAnnouncements,
-  canViewAttendancePage,
-  canViewLessons,
-  canViewOperationsDashboard,
-  canViewMembers,
-  canViewSurfTrips,
-} from "@/lib/permissions";
+import { isRestrictedFeature, restrictedFeatures } from "@/lib/featureAccess";
 import type { Profile } from "@/lib/types";
 import { roleLabels } from "@/lib/types";
 import type { NavigationBadges } from "@/lib/useNavigationBadges";
@@ -75,97 +70,47 @@ export function AppDrawer({
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const groups = useMemo<DrawerGroup[]>(() => {
-    const publicGroup: DrawerGroup = {
+  const groups: DrawerGroup[] = [
+    {
       title: "公開功能",
       links: [
+        { href: "/", label: "首頁", description: "社團介紹與最新樣貌", icon: Home },
         {
           href: "/rentals",
           label: "租板",
-          description: user
-            ? "查看租板時段並登記"
-            : "查看公開租板時段與名額",
+          description: user ? "查看租板時段並登記" : "查看公開租板時段與名額",
           icon: Waves,
         },
-        {
-          href: "/maintenance",
-          label: "系統維護與聯絡",
-          description: "架構說明與維護聯絡方式",
-          icon: Wrench,
-        },
+        { href: "/maintenance", label: "系統維護與聯絡", description: "架構說明與維護聯絡方式", icon: Wrench },
       ],
-    };
-
-    const memberLinks: DrawerLink[] = [];
-    if (user) {
-      memberLinks.push({
-        href: "/profile",
-        label: "基本資料",
-        description: "姓名、學號與衝浪程度",
-        icon: UserRound,
-        attentionLabel: profileNeedsAttention ? "基本資料尚未完成" : undefined,
-      });
-    }
-    if (canViewLessons(profile)) {
-      memberLinks.push({
-        href: "/lessons",
-        label: "社課",
-        description: "查看社課、報名與候補",
-        icon: BookOpen,
-        attentionLabel: navigationBadges.lessons ? "有新社課" : undefined,
-      });
-    }
-    if (canViewAnnouncements(profile)) {
-      memberLinks.push({
-        href: "/announcements",
-        label: "公告",
-        description: "社團公告與活動訊息",
-        icon: Megaphone,
-        attentionLabel: navigationBadges.announcements
-          ? "有新公告"
-          : undefined,
-      });
-    }
-    if (canViewSurfTrips(profile)) {
-      memberLinks.push({
-        href: "/trips",
-        label: "揪外衝",
-        description: "外衝活動、浪點與車隊",
-        icon: CalendarCheck,
-      });
-    }
-    if (canViewMembers(profile)) {
-      memberLinks.push({
-        href: "/admin/members",
-        label: "社員名單",
-        description: "正式成員與衝浪程度",
-        icon: Users,
-      });
-    }
-
-    const staffLinks: DrawerLink[] = [];
-    if (canViewAttendancePage(profile)) {
-      staffLinks.push({
-        href: "/attendance",
-        label: "社課簽到",
-        description: "教學與社員出席管理",
-        icon: ClipboardList,
-      });
-    }
-    if (canViewOperationsDashboard(profile)) {
-      staffLinks.push({ href: "/dashboard", label: "營運儀錶板", description: "租板收入與板位管理", icon: ChartNoAxesCombined });
-    }
-
-    return [
-      publicGroup,
-      ...(memberLinks.length > 0
-        ? [{ title: "社員功能", links: memberLinks }]
-        : []),
-      ...(staffLinks.length > 0
-        ? [{ title: "幹部管理", links: staffLinks }]
-        : []),
-    ];
-  }, [navigationBadges, profile, profileNeedsAttention, user]);
+    },
+    {
+      title: "社員功能",
+      links: [
+        {
+          href: "/profile", label: "基本資料", description: "姓名、學號與衝浪程度", icon: UserRound,
+          attentionLabel: profileNeedsAttention ? "基本資料尚未完成" : undefined,
+        },
+        {
+          href: "/lessons", label: "社課", description: "查看社課、報名與候補", icon: BookOpen,
+          attentionLabel: navigationBadges.lessons ? "有新社課" : undefined,
+        },
+        {
+          href: "/announcements", label: "公告", description: "社團公告與活動訊息", icon: Megaphone,
+          attentionLabel: navigationBadges.announcements ? "有新公告" : undefined,
+        },
+        { href: "/trips", label: "揪外衝", description: "外衝活動、浪點與車隊", icon: CalendarCheck },
+        { href: "/admin/members", label: "社員名單", description: "正式成員與衝浪程度", icon: Users },
+      ],
+    },
+    {
+      title: "幹部管理",
+      links: [
+        { href: "/attendance", label: "社課簽到", description: "教學與社員出席管理", icon: ClipboardList },
+        { href: "/dashboard", label: "營運儀錶板", description: "租板收入與板位管理", icon: ChartNoAxesCombined },
+      ],
+    },
+  ];
 
   // 開啟時鎖定背景捲動。
   useEffect(() => {
@@ -304,12 +249,15 @@ export function AppDrawer({
                     const isActive =
                       pathname === link.href ||
                       (link.href !== "/" && pathname.startsWith(link.href));
+                    const access = isRestrictedFeature(link.href) ? restrictedFeatures[link.href] : null;
+                    const locked = !isLoading && access && (!user || !access.canView(profile));
                     const Icon = link.icon;
 
                     return (
                       <li key={link.href}>
                         <Link
                           href={link.href}
+                          prefetch={locked ? false : undefined}
                           onClick={onClose}
                           aria-current={isActive ? "page" : undefined}
                           className={`flex min-h-11 items-start gap-3 rounded-xl px-3 py-2.5 transition-colors ${
@@ -326,7 +274,13 @@ export function AppDrawer({
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2 text-sm font-medium">
                               <span className="truncate">{link.label}</span>
-                              {link.attentionLabel && (
+                              {locked && (
+                                <>
+                                  <Lock size={14} aria-hidden="true" className="shrink-0 text-text-secondary" />
+                                  <span className="sr-only">{access.message}</span>
+                                </>
+                              )}
+                              {!locked && link.attentionLabel && (
                                 <>
                                   <span
                                     aria-hidden="true"

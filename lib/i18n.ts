@@ -8,6 +8,10 @@ export const LOCALE_STORAGE_KEY = "westbay-surf-club-locale";
  * entered by users intentionally do not belong in this dictionary.
  */
 const englishUiText: Record<string, string> = {
+  "僅正式社員、板務、幹部與管理員可使用。": "Available to approved members, board managers, officers and admins.",
+  "僅幹部與管理員可使用。": "Available to officers and admins.",
+  "僅板務、幹部與管理員可使用。": "Available to board managers, officers and admins.",
+  "登入後即可查看自己的基本資料。": "Sign in to view your profile.",
   "已到期": "Expired",
   "退租": "End lease",
   "已退租": "Lease ended",

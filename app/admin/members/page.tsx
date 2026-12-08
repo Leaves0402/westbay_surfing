@@ -7,13 +7,13 @@ import {
   Gauge,
   Info,
   ListChecks,
-  Lock,
   RefreshCw,
   Search,
   Trash2,
   Users,
   X,
 } from "lucide-react";
+import { FeatureLock } from "@/components/navigation/FeatureLock";
 import { Navbar } from "@/components/Navbar";
 import { SurfLevelBadge } from "@/components/SurfLevelBadge";
 import { Badge } from "@/components/ui/Badge";
@@ -618,34 +618,8 @@ export default function MembersAdminPage() {
             <RefreshCw size={16} className="animate-spin" />
             正在讀取登入狀態...
           </Card>
-        ) : !user ? (
-          <Card>
-            <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-appBg text-text-secondary">
-                <Lock size={18} strokeWidth={1.75} />
-              </span>
-              <div>
-                <h2 className="font-semibold text-text-primary">尚未登入</h2>
-                <p className="mt-1 text-sm text-text-secondary">
-                  請先登入後再查看社員名單。
-                </p>
-              </div>
-            </div>
-          </Card>
-        ) : !canView ? (
-          <Card className="border-warning/30 bg-warning-light">
-            <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
-                <Lock size={18} strokeWidth={1.75} />
-              </span>
-              <div>
-                <h2 className="font-semibold text-text-primary">尚未開通瀏覽權限</h2>
-                <p className="mt-1 text-sm leading-6 text-text-primary/80">
-                  待審核身分只能登入與填寫基本資料，尚不能瀏覽社員名單。
-                </p>
-              </div>
-            </div>
-          </Card>
+        ) : !user || !canView ? (
+          <FeatureLock path="/admin/members" />
         ) : (
           <div className="grid gap-6">
             <Card>

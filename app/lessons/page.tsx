@@ -1,7 +1,8 @@
 "use client";
 
-import { BookOpen, Info, Lock, RefreshCw } from "lucide-react";
+import { BookOpen, Info, RefreshCw } from "lucide-react";
 import { LessonsPanel } from "@/components/lessons/LessonsPanel";
+import { FeatureLock } from "@/components/navigation/FeatureLock";
 import { Navbar } from "@/components/Navbar";
 import { Card } from "@/components/ui/Card";
 import { canViewLessons } from "@/lib/permissions";
@@ -50,34 +51,8 @@ export default function LessonsPage() {
             <RefreshCw size={16} className="animate-spin" />
             正在讀取登入狀態...
           </Card>
-        ) : !user ? (
-          <Card>
-            <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-appBg text-text-secondary">
-                <Lock size={18} strokeWidth={1.75} />
-              </span>
-              <div>
-                <h2 className="font-semibold text-text-primary">尚未登入</h2>
-                <p className="mt-1 text-sm text-text-secondary">
-                  請先登入後再查看社課。
-                </p>
-              </div>
-            </div>
-          </Card>
-        ) : !canView ? (
-          <Card className="border-warning/30 bg-warning-light">
-            <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
-                <Lock size={18} strokeWidth={1.75} />
-              </span>
-              <div>
-                <h2 className="font-semibold text-text-primary">尚未開通社課權限</h2>
-                <p className="mt-1 text-sm leading-6 text-text-primary/80">
-                  目前身分只能登入與填寫資料，請等待幹部或管理員審核。
-                </p>
-              </div>
-            </div>
-          </Card>
+        ) : !user || !canView ? (
+          <FeatureLock path="/lessons" />
         ) : (
           <LessonsPanel
             userId={user.id}
