@@ -9,7 +9,7 @@ import {
   CalendarCheck,
   ChartNoAxesCombined,
   ClipboardList,
-  Home,
+  type LucideIcon,
   LogOut,
   Mail,
   Megaphone,
@@ -26,7 +26,6 @@ import {
   canViewAnnouncements,
   canViewAttendancePage,
   canViewLessons,
-  canViewMaintenancePage,
   canViewOperationsDashboard,
   canViewMembers,
   canViewSurfTrips,
@@ -39,7 +38,7 @@ type DrawerLink = {
   href: string;
   label: string;
   description: string;
-  icon: typeof Home;
+  icon: LucideIcon;
   attentionLabel?: string;
 };
 
@@ -77,16 +76,9 @@ export function AppDrawer({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const groups = useMemo<DrawerGroup[]>(() => {
-    // 公開功能固定包含首頁與租板；其他項目沿用 lib/permissions.ts 的權限判斷。
     const publicGroup: DrawerGroup = {
       title: "公開功能",
       links: [
-        {
-          href: "/",
-          label: "首頁",
-          description: "社團介紹與最新樣貌",
-          icon: Home,
-        },
         {
           href: "/rentals",
           label: "租板",
@@ -94,6 +86,12 @@ export function AppDrawer({
             ? "查看租板時段並登記"
             : "查看公開租板時段與名額",
           icon: Waves,
+        },
+        {
+          href: "/maintenance",
+          label: "系統維護與聯絡",
+          description: "架構說明與維護聯絡方式",
+          icon: Wrench,
         },
       ],
     };
@@ -156,14 +154,6 @@ export function AppDrawer({
     }
     if (canViewOperationsDashboard(profile)) {
       staffLinks.push({ href: "/dashboard", label: "營運儀錶板", description: "租板收入與板位管理", icon: ChartNoAxesCombined });
-    }
-    if (canViewMaintenancePage(profile)) {
-      staffLinks.push({
-        href: "/maintenance",
-        label: "系統維護與聯絡",
-        description: "架構說明與維護聯絡方式",
-        icon: Wrench,
-      });
     }
 
     return [

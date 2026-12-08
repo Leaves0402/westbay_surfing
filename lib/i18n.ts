@@ -982,8 +982,8 @@ const englishUiText: Record<string, string> = {
   "你沒有權限查看此頁面": "You do not have access to this page",
   "此頁面僅供幹部與管理員查看。": "This page is available to officers and admins only.",
   "請先登入後再查看此頁面。": "Sign in to view this page.",
-  "幹部與管理員可查看維護聯絡方式、系統架構與注意事項。":
-    "Officers and admins can view maintenance contacts, system architecture and important notes.",
+  "查看維護聯絡方式、系統架構與注意事項。":
+    "View maintenance contacts, system architecture and important notes.",
   "主要維護人": "Primary Maintainer",
   "主要維護人：": "Primary maintainer:",
   "手機：": "Phone:",
